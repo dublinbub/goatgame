@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OZ AWAITS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0F14;
+    --panel: #131A22;
+    --panel-line: #243140;
+    --gold: #D9B36A;
+    --teal: #5FB3A3;
+    --alert: #C0594A;
+    --text: #E9E4D8;
+    --text-dim: #8A96A3;
+    --font-display: 'Spectral', serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --font-body: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.25), transparent),
+      radial-gradient(1px 1px at 80% 60%, rgba(255,255,255,0.2), transparent),
+      radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,0.15), transparent),
+      radial-gradient(2px 2px at 65% 15%, rgba(217,179,106,0.15), transparent),
+      radial-gradient(1px 1px at 25% 50%, rgba(95,179,163,0.15), transparent),
+      radial-gradient(1px 1px at 90% 90%, rgba(255,255,255,0.2), transparent);
+    background-size: 100% 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 760px;
+    position: relative;
+    z-index: 1;
+    animation: fadeIn 0.8s ease both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hidden { display: none !important; }
+
+  /* ===== TITLE SCREEN ===== */
+  #screen-title { text-align: center; padding: 80px 20px; }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.35em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .title-main {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(3.5rem, 12vw, 6.5rem);
+    letter-spacing: 0.06em;
+    color: var(--gold);
+    line-height: 1;
+    text-shadow: 0 0 40px rgba(217,179,106,0.25);
+  }
+
+  .title-sub {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    margin-top: 22px;
+  }
+
+  .designation {
+    margin-top: 48px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--teal);
+    border: 1px solid var(--panel-line);
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+  }
+
+  .btn {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--gold);
+    border: none;
+    padding: 14px 34px;
+    margin-top: 40px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(217,179,106,0.25); }
+  .btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--teal);
+    border: 1px solid var(--teal);
+  }
+
+  /* ===== NARRATIVE / LOG ===== */
+  .log-header {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    color: var(--alert);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--panel-line);
+    padding-bottom: 14px;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .narrative-text p {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1.85;
+    color: var(--text);
+    margin-bottom: 22px;
+    font-style: italic;
+  }
+
+  .narrative-text p.emphasis { font-weight: 600; color: var(--gold); font-style: normal; }
+
+  .narrative-text p.final-line {
+    color: var(--alert);
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    margin-top: 36px;
+  }
+
+  /* ===== DASHBOARD ===== */
+  .dash-header {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .dash-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 24px;
+  }
+
+  .status-panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 3px;
+    padding: 18px 20px;
+    margin-bottom: 32px;
+  }
+
+  .status-title {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .status-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 46px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .status-row:last-child { margin-bottom: 0; }
+  .status-label { color: var(--text-dim); letter-spacing: 0.06em; }
+
+  .status-bar-track {
+    height: 6px;
+    background: #1C2530;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .status-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1), background 0.6s ease;
+    width: 50%;
+    background: var(--teal);
+  }
+
+  .status-value { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* Decision node */
+  .node { margin-bottom: 36px; }
+
+  .node-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+  .node-number { font-family: var(--font-mono); font-size: 0.95rem; color: var(--teal); }
+  .node-title { font-family: var(--font-display); font-size: 1.3rem; color: var(--text); }
+
+  .node-prompt {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    letter-spacing: 0.04em;
+  }
+
+  .options { display: grid; gap: 12px; }
+
+  .option {
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 3px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    text-align: left;
+    width: 100%;
+    color: var(--text);
+    font-family: var(--font-body);
+  }
+
+  .option:hover { border-color: var(--teal); }
+  .option:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+  .option.selected {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, rgba(217,179,106,0.10), rgba(217,179,106,0.03));
+  }
+
+  .option-label {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    color: var(--teal);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .option.selected .option-label { color: var(--gold); }
+  .option-desc { font-size: 0.92rem; line-height: 1.5; color: var(--text); }
+
+  /* Dispatch / action bar */
+  .dispatch-bar {
+    position: sticky;
+    bottom: 0;
+    margin-top: 40px;
+    padding: 20px 0;
+    border-top: 1px solid var(--panel-line);
+    background: linear-gradient(180deg, rgba(11,15,20,0) 0%, var(--bg) 35%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .countdown { font-family: var(--font-mono); font-size: 0.78rem; color: var(--alert); letter-spacing: 0.1em; }
+
+  .btn-dispatch {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--gold);
+    border: none;
+    padding: 16px 40px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+
+  .btn-dispatch:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-dispatch:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(217,179,106,0.3); }
+
+  /* ===== STAGE TRANSITION / END SCREENS ===== */
+  .end-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .end-tag.good { color: var(--teal); }
+  .end-tag.partial { color: var(--gold); }
+  .end-tag.bad { color: var(--alert); }
+
+  h2.end-heading {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+
+  .summary-grid { display: grid; gap: 14px; margin: 28px 0; }
+
+  .summary-row {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 16px;
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--panel-line);
+    padding-bottom: 12px;
+  }
+
+  .summary-row .label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    padding-top: 2px;
+  }
+
+  .hint-box {
+    margin-top: 32px;
+    padding: 18px 20px;
+    border-left: 2px solid var(--teal);
+    background: var(--panel);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .next-stage {
+    margin-top: 36px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  /* ===== STAGE 3: PARETO + ALLOCATION ===== */
+  .req-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 28px;
+    font-size: 0.88rem;
+  }
+
+  .req-table th, .req-table td {
+    border-bottom: 1px solid var(--panel-line);
+    padding: 10px 8px;
+    text-align: left;
+  }
+
+  .req-table th {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .req-table td.num, .req-table th.num { text-align: right; font-family: var(--font-mono); }
+
+  .req-table .actual-cell { color: var(--teal); font-family: var(--font-mono); }
+
+  .pareto-check {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+
+  .alloc-input {
+    width: 80px;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    padding: 8px 10px;
+    border-radius: 2px;
+    text-align: right;
+  }
+
+  .alloc-input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+
+  .alloc-total {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+    padding: 14px 18px;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 3px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .alloc-total.balanced { border-color: var(--teal); color: var(--teal); }
+  .alloc-total.unbalanced { border-color: var(--alert); color: var(--alert); }
+
+  .note-box {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 24px;
+    padding: 14px 18px;
+    border: 1px dashed var(--panel-line);
+    border-radius: 3px;
+  }
+
+  /* ===== STAGE 4: PRIORITY QUESTIONS ===== */
+  .pq-block { margin-bottom: 32px; }
+
+  .pq-prompt {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+
+  .pq-options { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+
+  @media (max-width: 600px) { .pq-options { grid-template-columns: 1fr; } }
+
+  /* ===== STAGE 5: SEQUENCING ===== */
+  .route-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 0.85rem; }
+  .route-table th, .route-table td {
+    border: 1px solid var(--panel-line);
+    padding: 8px;
+    text-align: center;
+    font-family: var(--font-mono);
+  }
+  .route-table th { color: var(--text-dim); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .route-table td.stop-name { text-align: left; color: var(--gold); }
+
+  .order-row {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .order-label {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  select.order-select {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    padding: 10px 12px;
+    border-radius: 2px;
+  }
+
+  select.order-select:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+
+  /* ===== EPILOGUE ===== */
+  .colony-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 3px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+
+  .colony-name {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .colony-name.good { color: var(--teal); }
+  .colony-name.partial { color: var(--gold); }
+  .colony-name.bad { color: var(--alert); }
+
+  .colony-text {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    line-height: 1.7;
+    font-style: italic;
+    color: var(--text);
+  }
+
+  @media (max-width: 600px) {
+    .status-row { grid-template-columns: 100px 1fr 40px; }
+    .summary-row { grid-template-columns: 1fr; gap: 4px; }
+    .req-table { font-size: 0.78rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== TITLE SCREEN ===================== -->
+<section id="screen-title" class="screen">
+  <div class="eyebrow">Buvoran Coordination Authority — Logistics Division</div>
+  <div class="title-main">OZ AWAITS</div>
+  <div class="title-sub">A LogSim Scenario</div>
+  <div class="designation">BV-89-OZ &nbsp;·&nbsp; PRIORITY ALPHA</div>
+  <div><button class="btn" id="btn-begin">Begin Briefing</button></div>
+</section>
+
+<!-- ===================== STAGE 1: NARRATIVE ===================== -->
+<section id="screen-s1-narrative" class="screen hidden">
+  <div class="log-header"><span>Transmission Log</span><span>0300 // Coordination Floor</span></div>
+  <div class="narrative-text">
+    <p>The alert woke you at 0300. You have been in this role for six years and you know what a Priority Alpha signal means before you even read it. By the time you reach the coordination floor, your team is already pulling the colony file.</p>
+    <p>BV-89-OZ. Far out. Oztuk, the Oshyll call it — population struggling, infrastructure shattered overnight by a seismic event no one saw coming. The next orbital window opens in six hours. After that, it does not open again for eleven days. You do the math. They do not have eleven days.</p>
+    <p>Your screen lights up with requests from three other colonies, routine but real. Your budget is not infinite. Your ships are not unlimited. And your stockpile was already running lean after last quarter.</p>
+    <p class="emphasis">You have been in this role long enough to know: there is no perfect answer. There is only the best answer you can make with the information you have right now.</p>
+    <p class="final-line">// The clock is running. What do you do first?</p>
+  </div>
+  <button class="btn" id="btn-s1-to-dashboard">Open Coordination Dashboard</button>
+</section>
+
+<!-- ===================== STAGE 1: DASHBOARD ===================== -->
+<section id="screen-s1-dashboard" class="screen hidden">
+  <div class="dash-header">Stage 1 // The Call</div>
+  <div class="dash-title">Assemble the Convoy</div>
+
+  <div class="status-panel" aria-label="System status indicators">
+    <div class="status-title">System Status — Live</div>
+    <div class="status-row"><span class="status-label">Colony Trust</span><span class="status-bar-track"><span class="status-bar-fill" id="bar-trust"></span></span><span class="status-value" id="val-trust">—</span></div>
+    <div class="status-row"><span class="status-label">Supply Deficit</span><span class="status-bar-track"><span class="status-bar-fill" id="bar-deficit"></span></span><span class="status-value" id="val-deficit">—</span></div>
+    <div class="status-row"><span class="status-label">Fleet Strain</span><span class="status-bar-track"><span class="status-bar-fill" id="bar-strain"></span></span><span class="status-value" id="val-strain">—</span></div>
+    <div class="status-row"><span class="status-label">Political Pressure</span><span class="status-bar-track"><span class="status-bar-fill" id="bar-pressure"></span></span><span class="status-value" id="val-pressure">—</span></div>
+    <div class="status-row"><span class="status-label">Intel Quality</span><span class="status-bar-track"><span class="status-bar-fill" id="bar-intel"></span></span><span class="status-value" id="val-intel">—</span></div>
+  </div>
+
+  <div class="node" id="node-1">
+    <div class="node-header"><span class="node-number">01</span><span class="node-title">Cargo Priority</span></div>
+    <div class="node-prompt">What goes on the convoy?</div>
+    <div class="options" data-node="1">
+      <button class="option" data-value="medical"><span class="option-label">Max Medical</span><span class="option-desc">Load the full medical allocation. Covers Oshyll biological needs completely — their physiology requires temperature-controlled supplies your team can fully provide.</span></button>
+      <button class="option" data-value="balanced"><span class="option-label">Balanced Load</span><span class="option-desc">Split cargo between medical, food, and structural repair materials. No critical gap — but nothing is fully covered either.</span></button>
+      <button class="option" data-value="food"><span class="option-label">Max Food + Essentials</span><span class="option-desc">Prioritize food and survival basics. Medical supplies are rationed to a fraction of the request.</span></button>
+    </div>
+  </div>
+
+  <div class="node" id="node-2">
+    <div class="node-header"><span class="node-number">02</span><span class="node-title">Ship Configuration</span></div>
+    <div class="node-prompt">How do you get there?</div>
+    <div class="options" data-node="2">
+      <button class="option" data-value="freighter"><span class="option-label">Heavy Freighter</span><span class="option-desc">Maximum cargo capacity. Slow transit — this will cut the orbital window close.</span></button>
+      <button class="option" data-value="courier"><span class="option-label">Fast Courier Fleet</span><span class="option-desc">Multiple smaller ships, faster transit, lower total cargo volume. You may need a second run.</span></button>
+      <button class="option" data-value="mixed"><span class="option-label">Mixed Convoy</span><span class="option-desc">One freighter, one courier. Balanced — but it splits Buvoran's remaining fleet for other colony requests.</span></button>
+    </div>
+  </div>
+
+  <div class="node" id="node-3">
+    <div class="node-header"><span class="node-number">03</span><span class="node-title">Route Selection</span></div>
+    <div class="node-prompt">How do you navigate there?</div>
+    <div class="options" data-node="3">
+      <button class="option" data-value="direct"><span class="option-label">Direct Route</span><span class="option-desc">Fastest path. Passes through The Umbral Rush — a stretch of near-total darkness where sensors go unreliable and the safe-crossing window is narrow. Real risk of damage or navigation drift.</span></button>
+      <button class="option" data-value="safe"><span class="option-label">Safe Route</span><span class="option-desc">Longer path avoiding The Umbral Rush. Adds several hours to transit — may arrive after the optimal medical window for the Oshyll.</span></button>
+      <button class="option" data-value="relay"><span class="option-label">Relay Route</span><span class="option-desc">Stops at Pazul to resupply and gather updated intel on conditions at Oztuk. Adds time but sharpens what you'll know later.</span></button>
+    </div>
+  </div>
+
+  <div class="dispatch-bar">
+    <span class="countdown" id="countdown-text">Orbital window: 6:00:00 remaining</span>
+    <button class="btn-dispatch" id="btn-s1-dispatch" disabled>Dispatch Convoy</button>
+  </div>
+</section>
+
+<!-- ===================== STAGE 1: END ===================== -->
+<section id="screen-s1-end" class="screen hidden">
+  <div class="end-tag" id="s1-end-tag">OUTCOME</div>
+  <h2 class="end-heading" id="s1-end-heading">Convoy Dispatched</h2>
+  <div class="summary-grid" id="s1-summary-grid"></div>
+  <div class="hint-box" id="s1-hint-box"></div>
+  <div class="next-stage">// Stage 2 — Distribution &amp; Networks — opens as the convoy enters transit.</div>
+  <div><button class="btn" id="btn-to-s2">Continue</button></div>
+</section>
+
+<!-- ===================== STAGE 2: NARRATIVE ===================== -->
+<section id="screen-s2-narrative" class="screen hidden">
+  <div class="log-header"><span>Transmission Log</span><span>Day 1 // In Transit</span></div>
+  <div class="narrative-text">
+    <p>The convoy has barely cleared Buvoran's outer markers when a second signal arrives — not Priority Alpha, but flagged urgent all the same.</p>
+    <p>BV-12-CA. Calligut. One of the oldest, densest colonies in the commonwealth — a crowded hub of Buvoran-born families and settlers from a dozen other worlds, all packed into towers that have stood for generations. Their scheduled resupply ship suffered an engine failure on departure. It isn't going anywhere.</p>
+    <p>Their hospital is low on medical stabilizers. A research outpost's life-support backup is thinning faster than projected. Nothing here is Priority Alpha. But it's real, it's close, and your convoy — already moving, already equipped — is the only asset near enough to matter before their situation becomes one.</p>
+    <p class="emphasis">Calligut is not Oztuk. But Calligut is watching, and so is everyone else.</p>
+    <p class="final-line">// What does the convoy do?</p>
+  </div>
+  <button class="btn" id="btn-s2-to-decision">Review Options</button>
+</section>
+
+<!-- ===================== STAGE 2: DECISION ===================== -->
+<section id="screen-s2-decision" class="screen hidden">
+  <div class="dash-header">Stage 2 // The Second Signal</div>
+  <div class="dash-title">Calligut Calls</div>
+
+  <div class="node">
+    <div class="node-prompt">The convoy is en route to Oztuk. Calligut needs help now.</div>
+    <div class="options" data-node="s2">
+      <button class="option" data-value="continue"><span class="option-label">Continue to Oztuk</span><span class="option-desc">The convoy holds its course. Calligut waits for the next scheduled resupply. Other colonies will notice that a populous, central hub was passed over.</span></button>
+      <button class="option" data-value="split"><span class="option-label">Split the Convoy</span><span class="option-desc">The courier breaks off toward Calligut with partial cargo. The remaining ship continues alone, lighter and slower than planned. Both the timeline and the cargo for Oztuk take a hit.</span></button>
+      <button class="option" data-value="divert"><span class="option-label">Divert to Calligut First</span><span class="option-desc">The full convoy diverts. Calligut is fully resupplied — but the detour costs hours from the orbital window at Oztuk.</span></button>
+    </div>
+  </div>
+
+  <div class="dispatch-bar">
+    <span class="countdown"></span>
+    <button class="btn-dispatch" id="btn-s2-confirm" disabled>Confirm Decision</button>
+  </div>
+</section>
+
+<!-- ===================== STAGE 2: END ===================== -->
+<section id="screen-s2-end" class="screen hidden">
+  <div class="end-tag" id="s2-end-tag">DECISION LOGGED</div>
+  <h2 class="end-heading" id="s2-end-heading">The Convoy Holds Course</h2>
+  <div class="hint-box" id="s2-hint-box"></div>
+  <div class="next-stage">// Stage 3 — Inventory Management — opens days later, back at Buvoran HQ.</div>
+  <div><button class="btn" id="btn-to-s3">Continue</button></div>
+</section>
+
+<!-- ===================== STAGE 3: NARRATIVE ===================== -->
+<section id="screen-s3-narrative" class="screen hidden">
+  <div class="log-header"><span>Transmission Log</span><span>Day 4 // Buvoran HQ</span></div>
+  <div class="narrative-text">
+    <p>Three days have passed. The convoy is committed to its course — what's done is done. Now the work shifts: the Solidarity Aid stockpile that took a hit in Stage 1 needs replenishing, and requests are arriving from across the commonwealth.</p>
+    <p>Each request reaches your desk after passing through several relay points. Each relay adds its own margin of caution — a little more urgency, a little more padding — until the number you see is rarely the number that's actually needed.</p>
+    <p class="emphasis">You have 150 units of stockpile to allocate. Five requests are waiting. Read carefully — the loudest request is not always the one that matters most.</p>
+    <p class="final-line">// Identify what matters. Then allocate.</p>
+  </div>
+  <button class="btn" id="btn-s3-to-decision">Open Request Queue</button>
+</section>
+
+<!-- ===================== STAGE 3: PARETO + ALLOCATION ===================== -->
+<section id="screen-s3-decision" class="screen hidden">
+  <div class="dash-header">Stage 3 // The Reorder</div>
+  <div class="dash-title">Read the Signal</div>
+
+  <div class="note-box" id="s3-intel-note"></div>
+
+  <table class="req-table">
+    <thead>
+      <tr>
+        <th>Priority Focus</th>
+        <th>Request</th>
+        <th>Category</th>
+        <th class="num">Reported Need</th>
+        <th class="num">Relay Hops</th>
+      </tr>
+    </thead>
+    <tbody id="s3-req-tbody"></tbody>
+  </table>
+
+  <p class="node-prompt" style="margin-bottom:16px;">Step 1 — Mark the two requests you believe represent the "vital few": the requests most likely to account for the bulk of actual need.</p>
+
+  <p class="node-prompt" style="margin-bottom:8px;">Step 2 — Allocate all 150 units across the five requests below.</p>
+
+  <table class="req-table" style="margin-top:0;">
+    <thead><tr><th>Request</th><th class="num">Allocation</th></tr></thead>
+    <tbody id="s3-alloc-tbody"></tbody>
+  </table>
+
+  <div class="alloc-total" id="s3-alloc-total"><span>Total Allocated</span><span id="s3-alloc-sum">0 / 150</span></div>
+
+  <div class="dispatch-bar">
+    <span class="countdown"></span>
+    <button class="btn-dispatch" id="btn-s3-confirm" disabled>Submit Allocation</button>
+  </div>
+</section>
+
+<!-- ===================== STAGE 3: REVEAL ===================== -->
+<section id="screen-s3-reveal" class="screen hidden">
+  <div class="end-tag" id="s3-end-tag">SIGNAL REVEAL</div>
+  <h2 class="end-heading">Reported vs. Actual</h2>
+
+  <table class="req-table">
+    <thead><tr><th>Request</th><th class="num">Reported</th><th class="num">Actual</th><th class="num">Your Allocation</th></tr></thead>
+    <tbody id="s3-reveal-tbody"></tbody>
+  </table>
+
+  <div class="hint-box" id="s3-hint-box"></div>
+  <div class="next-stage">// Stage 4 — Warehouse Management — opens at Pazul.</div>
+  <div><button class="btn" id="btn-to-s4">Continue</button></div>
+</section>
+
+<!-- ===================== STAGE 4: NARRATIVE ===================== -->
+<section id="screen-s4-narrative" class="screen hidden">
+  <div class="log-header"><span>Transmission Log</span><span>Day 5 // Pazul</span></div>
+  <div class="narrative-text">
+    <p>The restocked supplies have arrived at Pazul — the resting port that serves as Buvoran's forward staging hub for this corner of the commonwealth. From here, everything gets organized for onward shipment.</p>
+    <p>Pazul's warehouse floor is finite. What sits near the bay doors gets loaded fast. What sits in deep storage takes time to retrieve. Outbound convoys are already queuing.</p>
+    <p class="emphasis">How you slot this warehouse now will determine how quickly the next convoy can move.</p>
+    <p class="final-line">// Three calls. Make them count.</p>
+  </div>
+  <button class="btn" id="btn-s4-to-decision">Walk the Floor</button>
+</section>
+
+<!-- ===================== STAGE 4: PRIORITY QUESTIONS ===================== -->
+<section id="screen-s4-decision" class="screen hidden">
+  <div class="dash-header">Stage 4 // The Staging Hub</div>
+  <div class="dash-title">Slot the Warehouse</div>
+
+  <div class="pq-block">
+    <div class="pq-prompt">1. Fast-expiring medical stabilizers and bulk structural beams both need a home. Which goes nearest the bay doors?</div>
+    <div class="pq-options" data-q="1">
+      <button class="option" data-value="good"><span class="option-label">Medical Stabilizers</span><span class="option-desc">Time-critical, needed soonest — prime position for fast loading.</span></button>
+      <button class="option" data-value="bad"><span class="option-label">Structural Beams</span><span class="option-desc">Bulky and slow-moving — easier to place near the doors for now.</span></button>
+    </div>
+  </div>
+
+  <div class="pq-block">
+    <div class="pq-prompt">2. One pending shipment departs within the hour. Another isn't scheduled for two days. Which gets the prime floor space?</div>
+    <div class="pq-options" data-q="2">
+      <button class="option" data-value="good"><span class="option-label">The Hour-Out Shipment</span><span class="option-desc">Minimize handling time for what's leaving imminently.</span></button>
+      <button class="option" data-value="bad"><span class="option-label">The Two-Day Shipment</span><span class="option-desc">Get ahead of it now while there's less pressure.</span></button>
+    </div>
+  </div>
+
+  <div class="pq-block">
+    <div class="pq-prompt">3. Temperature-sensitive Oshyll medical supplies are needed urgently at your nearest departure point. Surplus food stores aren't needed for weeks. Which gets the near-door slot?</div>
+    <div class="pq-options" data-q="3">
+      <button class="option" data-value="good"><span class="option-label">Oshyll Medical Supplies</span><span class="option-desc">Urgent, temperature-sensitive — minimize time in transit through the floor.</span></button>
+      <button class="option" data-value="bad"><span class="option-label">Surplus Food Stores</span><span class="option-desc">Not urgent, but bulky — better to clear it from the back first.</span></button>
+    </div>
+  </div>
+
+  <div class="dispatch-bar">
+    <span class="countdown"></span>
+    <button class="btn-dispatch" id="btn-s4-confirm" disabled>Confirm Layout</button>
+  </div>
+</section>
+
+<!-- ===================== STAGE 4: END ===================== -->
+<section id="screen-s4-end" class="screen hidden">
+  <div class="end-tag" id="s4-end-tag">LAYOUT SET</div>
+  <h2 class="end-heading">Pazul Warehouse Configured</h2>
+  <div class="summary-grid" id="s4-summary-grid"></div>
+  <div class="hint-box" id="s4-hint-box"></div>
+  <div class="next-stage">// Stage 5 — Transportation — the final run begins.</div>
+  <div><button class="btn" id="btn-to-s5">Continue</button></div>
+</section>
+
+<!-- ===================== STAGE 5: NARRATIVE ===================== -->
+<section id="screen-s5-narrative" class="screen hidden">
+  <div class="log-header"><span>Transmission Log</span><span>Day 5 // Pazul Dispatch</span></div>
+  <div class="narrative-text">
+    <p>The reloaded convoy is ready to leave Pazul. Three destinations need this run: Oztuk — still waiting, still the priority — and two smaller stops along the way: Vethra, a mining outpost low on structural materials, and Kuvash, a research station with a minor but real medical and fuel shortfall.</p>
+    <p>Every leg of this route costs time. Oztuk doesn't have to be first — but the longer it takes to get there, the worse things will be when the convoy arrives.</p>
+    <p class="emphasis">Plan the order. Every stop matters somewhere. Not every stop can come first.</p>
+    <p class="final-line">// Sequence the run.</p>
+  </div>
+  <button class="btn" id="btn-s5-to-decision">Plot the Route</button>
+</section>
+
+<!-- ===================== STAGE 5: SEQUENCING ===================== -->
+<section id="screen-s5-decision" class="screen hidden">
+  <div class="dash-header">Stage 5 // The Final Run</div>
+  <div class="dash-title">Sequence the Route</div>
+
+  <table class="route-table">
+    <thead><tr><th>From / To</th><th>Pazul</th><th>Oztuk</th><th>Vethra</th><th>Kuvash</th></tr></thead>
+    <tbody>
+      <tr><td class="stop-name">Pazul</td><td>—</td><td>5h</td><td>2h</td><td>3h</td></tr>
+      <tr><td class="stop-name">Oztuk</td><td>5h</td><td>—</td><td>3h</td><td>4h</td></tr>
+      <tr><td class="stop-name">Vethra</td><td>2h</td><td>3h</td><td>—</td><td>2h</td></tr>
+      <tr><td class="stop-name">Kuvash</td><td>3h</td><td>4h</td><td>2h</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note-box" id="s5-modifier-note"></div>
+
+  <div class="order-row"><span class="order-label">1st Stop</span>
+    <select class="order-select" id="s5-stop-1">
+      <option value="">— Select —</option>
+      <option value="oztuk">Oztuk (BV-89-OZ)</option>
+      <option value="vethra">Vethra (BV-91-VE)</option>
+      <option value="kuvash">Kuvash (BV-95-KU)</option>
+    </select>
+  </div>
+  <div class="order-row"><span class="order-label">2nd Stop</span>
+    <select class="order-select" id="s5-stop-2">
+      <option value="">— Select —</option>
+      <option value="oztuk">Oztuk (BV-89-OZ)</option>
+      <option value="vethra">Vethra (BV-91-VE)</option>
+      <option value="kuvash">Kuvash (BV-95-KU)</option>
+    </select>
+  </div>
+  <div class="order-row"><span class="order-label">3rd Stop</span>
+    <select class="order-select" id="s5-stop-3">
+      <option value="">— Select —</option>
+      <option value="oztuk">Oztuk (BV-89-OZ)</option>
+      <option value="vethra">Vethra (BV-91-VE)</option>
+      <option value="kuvash">Kuvash (BV-95-KU)</option>
+    </select>
+  </div>
+
+  <div class="dispatch-bar">
+    <span class="countdown"></span>
+    <button class="btn-dispatch" id="btn-s5-confirm" disabled>Dispatch Final Run</button>
+  </div>
+</section>
+
+<!-- ===================== EPILOGUE / SUMMARY ===================== -->
+<section id="screen-epilogue" class="screen hidden">
+  <div class="end-tag">EPILOGUE</div>
+  <h2 class="end-heading">Oz Awaited</h2>
+
+  <div class="colony-card">
+    <div class="colony-name" id="ep-oztuk-tag">BV-89-OZ — OZTUK</div>
+    <div class="colony-text" id="ep-oztuk-text"></div>
+  </div>
+  <div class="colony-card">
+    <div class="colony-name" id="ep-calligut-tag">BV-12-CA — CALLIGUT</div>
+    <div class="colony-text" id="ep-calligut-text"></div>
+  </div>
+  <div class="colony-card">
+    <div class="colony-name" id="ep-vethra-tag">BV-91-VE — VETHRA</div>
+    <div class="colony-text" id="ep-vethra-text"></div>
+  </div>
+  <div class="colony-card">
+    <div class="colony-name" id="ep-kuvash-tag">BV-95-KU — KUVASH</div>
+    <div class="colony-text" id="ep-kuvash-text"></div>
+  </div>
+
+  <h2 class="end-heading" style="margin-top:48px; font-size:1.6rem;">Final Status Report</h2>
+  <div class="summary-grid" id="final-summary-grid"></div>
+
+  <div><button class="btn btn-secondary" id="btn-restart">Replay From Stage 1</button></div>
+</section>
+
+<script>
+(function() {
+  'use strict';
+
+  // ============================================================
+  // GLOBAL STATE
+  // ============================================================
+  const state = {
+    // Stage 1
+    trust: 50, deficit: 0, strain: 0, pressure: 20, intel: 20,
+    s1choices: { 1: null, 2: null, 3: null },
+    s1secondsLeft: 6 * 3600,
+
+    // Stage 2
+    s2choice: null,
+
+    // Stage 3
+    paretoPicks: [],
+    allocations: {},
+    stockpileReadiness: 0,
+
+    // Stage 4
+    warehouseEfficiency: 25,
+    pqAnswers: { 1: null, 2: null, 3: null },
+
+    // Stage 5
+    s5order: []
+  };
+
+  // ============================================================
+  // SCREEN MANAGEMENT
+  // ============================================================
+  const screenIds = [
+    'title','s1-narrative','s1-dashboard','s1-end',
+    's2-narrative','s2-decision','s2-end',
+    's3-narrative','s3-decision','s3-reveal',
+    's4-narrative','s4-decision','s4-end',
+    's5-narrative','s5-decision',
+    'epilogue'
+  ];
+
+  function showScreen(id) {
+    screenIds.forEach(s => document.getElementById('screen-' + s).classList.add('hidden'));
+    document.getElementById('screen-' + id).classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('btn-begin').addEventListener('click', () => showScreen('s1-narrative'));
+
+  // ============================================================
+  // STAGE 1
+  // ============================================================
+  const S1_EFFECTS = {
+    1: {
+      medical:  { trust: +10, deficit: +10, strain: 0,  pressure: 0,  intel: 0 },
+      balanced: { trust: +3,  deficit: +3,  strain: 0,  pressure: 0,  intel: 0 },
+      food:     { trust: -8,  deficit: +6,  strain: 0,  pressure: 0,  intel: 0 }
+    },
+    2: {
+      freighter: { trust: 0, deficit: -8,  strain: +12, pressure: 0,  intel: 0 },
+      courier:   { trust: 0, deficit: +5,  strain: +18, pressure: 0,  intel: 0 },
+      mixed:     { trust: 0, deficit: -2,  strain: +8,  pressure: +6, intel: 0 }
+    },
+    3: {
+      direct: { trust: 0,  deficit: 0,  strain: +10, pressure: 0,   intel: -5 },
+      safe:   { trust: -5, deficit: +4, strain: +4,  pressure: 0,   intel: 0 },
+      relay:  { trust: 0,  deficit: +2, strain: +6,  pressure: +4,  intel: +25 }
+    }
+  };
+  const S1_BASE = { trust: 50, deficit: 0, strain: 0, pressure: 20, intel: 20 };
+
+  document.getElementById('btn-s1-to-dashboard').addEventListener('click', () => {
+    showScreen('s1-dashboard');
+    updateStatus();
+  });
+
+  document.querySelectorAll('#screen-s1-dashboard .options').forEach(group => {
+    const nodeNum = group.dataset.node;
+    group.querySelectorAll('.option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        group.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.s1choices[nodeNum] = btn.dataset.value;
+        recalcS1Status();
+        checkS1DispatchReady();
+      });
+    });
+  });
+
+  function recalcS1Status() {
+    const vals = Object.assign({}, S1_BASE);
+    for (const node of [1,2,3]) {
+      const choice = state.s1choices[node];
+      if (choice && S1_EFFECTS[node][choice]) {
+        const eff = S1_EFFECTS[node][choice];
+        for (const k in eff) vals[k] += eff[k];
+      }
+    }
+    for (const k in vals) vals[k] = Math.max(0, Math.min(100, vals[k]));
+    Object.assign(state, vals);
+    updateStatus();
+  }
+
+  function updateStatus() {
+    setBar('trust', state.trust, false);
+    setBar('deficit', state.deficit, true);
+    setBar('strain', state.strain, true);
+    setBar('pressure', state.pressure, true);
+    setBar('intel', state.intel, false);
+  }
+
+  function setBar(key, value, higherIsBad) {
+    const fill = document.getElementById('bar-' + key);
+    const val = document.getElementById('val-' + key);
+    fill.style.width = value + '%';
+    val.textContent = value;
+    let color;
+    if (higherIsBad) {
+      color = value >= 65 ? 'var(--alert)' : value >= 35 ? 'var(--gold)' : 'var(--teal)';
+    } else {
+      color = value >= 60 ? 'var(--teal)' : value >= 30 ? 'var(--gold)' : 'var(--alert)';
+    }
+    fill.style.background = color;
+  }
+
+  function checkS1DispatchReady() {
+    const ready = state.s1choices[1] && state.s1choices[2] && state.s1choices[3];
+    document.getElementById('btn-s1-dispatch').disabled = !ready;
+  }
+
+  // Countdown
+  const countdownEl = document.getElementById('countdown-text');
+  setInterval(() => {
+    if (state.s1secondsLeft <= 0) return;
+    state.s1secondsLeft -= 30;
+    const h = Math.floor(state.s1secondsLeft / 3600);
+    const m = Math.floor((state.s1secondsLeft % 3600) / 60);
+    const s = state.s1secondsLeft % 60;
+    if (state.s1secondsLeft <= 0) {
+      countdownEl.textContent = 'Orbital window: CLOSED';
+      countdownEl.style.color = 'var(--alert)';
+    } else {
+      countdownEl.textContent = `Orbital window: ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} remaining`;
+    }
+  }, 1000);
+
+  const S1_OPTION_LABELS = {
+    1: { medical: 'Max Medical', balanced: 'Balanced Load', food: 'Max Food + Essentials' },
+    2: { freighter: 'Heavy Freighter', courier: 'Fast Courier Fleet', mixed: 'Mixed Convoy' },
+    3: { direct: 'Direct Route (Umbral Rush)', safe: 'Safe Route', relay: 'Relay Route (Pazul)' }
+  };
+
+  const S1_HINTS = [
+    "As the convoy clears the dock, a message arrives from Pazul — something about conditions at Oztuk that doesn't quite match the original report. Later stages will need to account for it.",
+    "The fleet logs show strain readings climbing faster than projected. Whatever happens next, the ships will be running closer to their limits than you'd like.",
+    "A note from the Inner Colonies liaison: three governors have noticed where their requested supplies went. You may have more eyes on you than you expected.",
+    "Word travels fast on Oztuk. By the time the convoy is even halfway there, the Oshyll councils will already know exactly what's coming — and what isn't."
+  ];
+
+  document.getElementById('btn-s1-dispatch').addEventListener('click', () => {
+    renderS1End();
+    showScreen('s1-end');
+  });
+
+  function renderS1End() {
+    const tag = document.getElementById('s1-end-tag');
+    const heading = document.getElementById('s1-end-heading');
+    const grid = document.getElementById('s1-summary-grid');
+    const hint = document.getElementById('s1-hint-box');
+
+    const windowClosed = state.s1secondsLeft <= 0;
+    let tier, tagText, headingText;
+    if (windowClosed) {
+      tier = 'bad'; tagText = 'OUTCOME — CRITICAL'; headingText = 'The Window Closes';
+    } else if (state.deficit >= 50 || state.trust <= 30) {
+      tier = 'partial'; tagText = 'OUTCOME — PARTIAL'; headingText = 'Convoy Dispatched — Undersupplied';
+    } else {
+      tier = 'good'; tagText = 'OUTCOME — STABLE'; headingText = 'Convoy Dispatched';
+    }
+    tag.className = 'end-tag ' + tier;
+    tag.textContent = tagText;
+    heading.textContent = headingText;
+
+    grid.innerHTML = '';
+    const rows = [
+      ['Cargo Priority', S1_OPTION_LABELS[1][state.s1choices[1]]],
+      ['Ship Configuration', S1_OPTION_LABELS[2][state.s1choices[2]]],
+      ['Route Selected', S1_OPTION_LABELS[3][state.s1choices[3]]],
+      ['Colony Trust', state.trust + ' / 100'],
+      ['Supply Deficit', state.deficit + ' / 100'],
+      ['Fleet Strain', state.strain + ' / 100'],
+      ['Political Pressure', state.pressure + ' / 100'],
+      ['Intel Quality', state.intel + ' / 100']
+    ];
+    rows.forEach(([label, val]) => {
+      const row = document.createElement('div');
+      row.className = 'summary-row';
+      row.innerHTML = `<span class="label">${label}</span><span>${val}</span>`;
+      grid.appendChild(row);
+    });
+
+    let hintIndex = state.intel >= 40 ? 0 : state.strain >= 50 ? 1 : state.pressure >= 30 ? 2 : 3;
+    hint.textContent = windowClosed
+      ? "Oztuk receives no convoy within the window. The next opportunity is eleven days away. The Oshyll councils will endure — but at what cost, the days ahead will make clear."
+      : S1_HINTS[hintIndex];
+  }
+
+  document.getElementById('btn-to-s2').addEventListener('click', () => showScreen('s2-narrative'));
+
+  // ============================================================
+  // STAGE 2
+  // ============================================================
+  document.getElementById('btn-s2-to-decision').addEventListener('click', () => showScreen('s2-decision'));
+
+  document.querySelectorAll('#screen-s2-decision .options').forEach(group => {
+    group.querySelectorAll('.option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        group.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.s2choice = btn.dataset.value;
+        document.getElementById('btn-s2-confirm').disabled = false;
+      });
+    });
+  });
+
+  const S2_EFFECTS = {
+    continue: { pressure: +15, deficit: 0, strain: 0, oztukPenalty: 0 },
+    split:    { pressure: +5,  deficit: +8, strain: +10, oztukPenalty: 1 },
+    divert:   { pressure: -10, deficit: 0, strain: 0, oztukPenalty: 2 }
+  };
+
+  document.getElementById('btn-s2-confirm').addEventListener('click', () => {
+    const eff = S2_EFFECTS[state.s2choice];
+    state.pressure = Math.max(0, Math.min(100, state.pressure + eff.pressure));
+    state.deficit = Math.max(0, Math.min(100, state.deficit + eff.deficit));
+    state.strain = Math.max(0, Math.min(100, state.strain + eff.strain));
+    state.s5OztukPenalty = eff.oztukPenalty;
+    renderS2End();
+    showScreen('s2-end');
+  });
+
+  function renderS2End() {
+    const tag = document.getElementById('s2-end-tag');
+    const heading = document.getElementById('s2-end-heading');
+    const hint = document.getElementById('s2-hint-box');
+
+    if (state.s2choice === 'continue') {
+      tag.className = 'end-tag partial';
+      tag.textContent = 'DECISION LOGGED — HELD COURSE';
+      heading.textContent = 'The Convoy Holds Course';
+      hint.textContent = "Calligut's request goes unanswered for now. A note from the Inner Colonies liaison arrives within the hour — your decision has been noticed. Political Pressure has risen.";
+    } else if (state.s2choice === 'split') {
+      tag.className = 'end-tag partial';
+      tag.textContent = 'DECISION LOGGED — CONVOY SPLIT';
+      heading.textContent = 'The Convoy Divides';
+      hint.textContent = "The courier breaks formation, bound for Calligut with partial cargo. The remaining freighter presses on alone — lighter than planned, and slower. Oztuk's window has tightened.";
+    } else {
+      tag.className = 'end-tag good';
+      tag.textContent = 'DECISION LOGGED — DIVERTED';
+      heading.textContent = 'The Convoy Diverts to Calligut';
+      hint.textContent = "The full convoy changes course. Calligut will be fully resupplied within hours. Oztuk's orbital window has shrunk considerably as a result — every hour from here matters more.";
+    }
+  }
+
+  document.getElementById('btn-to-s3').addEventListener('click', () => showScreen('s3-narrative'));
+
+  // ============================================================
+  // STAGE 3 — PARETO + SIGNAL DRIFT
+  // ============================================================
+  const S3_REQUESTS = [
+    { id: 'oztuk',   name: 'Oztuk — Follow-up Medical',   category: 'Medical',    reported: 90, actual: 40, hops: 3 },
+    { id: 'calligut',name: 'Calligut — Stabilizer Restock',category: 'Food',      reported: 55, actual: 50, hops: 2 },
+    { id: 'colonyA', name: 'BV-34-RN — Structural Resupply',category: 'Structural', reported: 45, actual: 43, hops: 1 },
+    { id: 'colonyB', name: 'BV-21-MF — Medical Top-up',    category: 'Medical',    reported: 35, actual: 34, hops: 1 },
+    { id: 'colonyC', name: 'BV-08-LT — Food Resupply',     category: 'Food',       reported: 20, actual: 18, hops: 1 }
+  ];
+  const S3_BUDGET = 150;
+
+  document.getElementById('btn-s3-to-decision').addEventListener('click', () => {
+    buildS3Table();
+    showScreen('s3-decision');
+  });
+
+  function buildS3Table() {
+    const intelNote = document.getElementById('s3-intel-note');
+    const showActualHint = state.intel >= 40;
+    intelNote.textContent = showActualHint
+      ? "// INTEL QUALITY HIGH — Pazul's relay data lets you cross-check one request directly. The Oztuk request's true figure has been appended below."
+      : "// Intel Quality is limited this cycle. You're working from reported figures only.";
+
+    const reqBody = document.getElementById('s3-req-tbody');
+    reqBody.innerHTML = '';
+    S3_REQUESTS.forEach(req => {
+      const tr = document.createElement('tr');
+      const actualNote = (showActualHint && req.id === 'oztuk')
+        ? ` <span class="actual-cell">(verified actual: ${req.actual})</span>` : '';
+      tr.innerHTML = `
+        <td><input type="checkbox" class="pareto-check" data-id="${req.id}"></td>
+        <td>${req.name}${actualNote}</td>
+        <td>${req.category}</td>
+        <td class="num">${req.reported}</td>
+        <td class="num">${req.hops}</td>
+      `;
+      reqBody.appendChild(tr);
+    });
+
+    const allocBody = document.getElementById('s3-alloc-tbody');
+    allocBody.innerHTML = '';
+    S3_REQUESTS.forEach(req => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${req.name}</td>
+        <td class="num"><input type="number" class="alloc-input" data-id="${req.id}" min="0" max="150" value="0"></td>
+      `;
+      allocBody.appendChild(tr);
+    });
+
+    // Pareto checkbox limit
+    document.querySelectorAll('.pareto-check').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const checked = document.querySelectorAll('.pareto-check:checked');
+        if (checked.length > 2) cb.checked = false;
+        state.paretoPicks = Array.from(document.querySelectorAll('.pareto-check:checked')).map(c => c.dataset.id);
+        checkS3Ready();
+      });
+    });
+
+    // Allocation totals
+    document.querySelectorAll('.alloc-input').forEach(inp => {
+      inp.addEventListener('input', updateS3Total);
+    });
+    updateS3Total();
+  }
+
+  function updateS3Total() {
+    let total = 0;
+    const allocs = {};
+    document.querySelectorAll('.alloc-input').forEach(inp => {
+      const v = Math.max(0, parseInt(inp.value) || 0);
+      allocs[inp.dataset.id] = v;
+      total += v;
+    });
+    state.allocations = allocs;
+    const totalEl = document.getElementById('s3-alloc-sum');
+    const totalBox = document.getElementById('s3-alloc-total');
+    totalEl.textContent = `${total} / ${S3_BUDGET}`;
+    totalBox.classList.remove('balanced','unbalanced');
+    totalBox.classList.add(total === S3_BUDGET ? 'balanced' : 'unbalanced');
+    checkS3Ready();
+  }
+
+  function checkS3Ready() {
+    const total = Object.values(state.allocations).reduce((a,b) => a+b, 0);
+    const ready = total === S3_BUDGET && state.paretoPicks.length === 2;
+    document.getElementById('btn-s3-confirm').disabled = !ready;
+  }
+
+  document.getElementById('btn-s3-confirm').addEventListener('click', () => {
+    renderS3Reveal();
+    showScreen('s3-reveal');
+  });
+
+  function renderS3Reveal() {
+    const tbody = document.getElementById('s3-reveal-tbody');
+    tbody.innerHTML = '';
+    let totalDiff = 0, totalActual = 0;
+    S3_REQUESTS.forEach(req => {
+      const allocated = state.allocations[req.id] || 0;
+      totalDiff += Math.abs(allocated - req.actual);
+      totalActual += req.actual;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${req.name}</td><td class="num">${req.reported}</td><td class="num actual-cell">${req.actual}</td><td class="num">${allocated}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    // Stockpile readiness: 100 - average % error, plus Pareto bonus
+    const accuracy = Math.max(0, 100 - (totalDiff / totalActual) * 100);
+    const actualTop2 = [...S3_REQUESTS].sort((a,b) => b.actual - a.actual).slice(0,2).map(r => r.id);
+    const paretoCorrect = state.paretoPicks.filter(id => actualTop2.includes(id)).length;
+    const paretoBonus = paretoCorrect === 2 ? 10 : paretoCorrect === 1 ? 4 : 0;
+    state.stockpileReadiness = Math.max(0, Math.min(100, Math.round(accuracy + paretoBonus)));
+
+    const tag = document.getElementById('s3-end-tag');
+    const hint = document.getElementById('s3-hint-box');
+    tag.className = 'end-tag ' + (state.stockpileReadiness >= 70 ? 'good' : state.stockpileReadiness >= 45 ? 'partial' : 'bad');
+    tag.textContent = `STOCKPILE READINESS — ${state.stockpileReadiness} / 100`;
+
+    let hintText = '';
+    if (paretoCorrect === 2) {
+      hintText = "Your Priority Focus picks lined up with where the actual need was concentrated — Calligut's request and BV-34-RN's structural shortfall accounted for more real need than the loudest report from Oztuk suggested. ";
+    } else if (paretoCorrect === 1) {
+      hintText = "One of your Priority Focus picks matched where the real need was. The other — likely Oztuk's heavily-relayed request — looked larger than it turned out to be. ";
+    } else {
+      hintText = "Neither Priority Focus pick matched where the actual need was concentrated. The Oztuk request, having traveled three relay hops, arrived more than twice its real size — exactly the kind of signal that can pull attention toward the wrong place. ";
+    }
+    hintText += `Your allocation came in at ${state.stockpileReadiness}/100 readiness — this will shape how prepared Buvoran is for what comes next.`;
+    hint.textContent = hintText;
+  }
+
+  document.getElementById('btn-to-s4').addEventListener('click', () => showScreen('s4-narrative'));
+
+  // ============================================================
+  // STAGE 4 — PRIORITIZATION QUESTIONS
+  // ============================================================
+  document.getElementById('btn-s4-to-decision').addEventListener('click', () => showScreen('s4-decision'));
+
+  document.querySelectorAll('#screen-s4-decision .pq-options').forEach(group => {
+    const qNum = group.dataset.q;
+    group.querySelectorAll('.option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        group.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.pqAnswers[qNum] = btn.dataset.value;
+        checkS4Ready();
+      });
+    });
+  });
+
+  function checkS4Ready() {
+    const ready = state.pqAnswers[1] && state.pqAnswers[2] && state.pqAnswers[3];
+    document.getElementById('btn-s4-confirm').disabled = !ready;
+  }
+
+  document.getElementById('btn-s4-confirm').addEventListener('click', () => {
+    let efficiency = 25;
+    [1,2,3].forEach(q => { efficiency += state.pqAnswers[q] === 'good' ? 25 : 5; });
+    state.warehouseEfficiency = efficiency;
+    renderS4End();
+    showScreen('s4-end');
+  });
+
+  function renderS4End() {
+    const tag = document.getElementById('s4-end-tag');
+    const grid = document.getElementById('s4-summary-grid');
+    const hint = document.getElementById('s4-hint-box');
+
+    const eff = state.warehouseEfficiency;
+    const timeBonus = eff >= 90 ? 2 : eff >= 60 ? 1 : 0;
+    state.s5TimeBonus = timeBonus;
+
+    tag.className = 'end-tag ' + (eff >= 90 ? 'good' : eff >= 60 ? 'partial' : 'bad');
+    tag.textContent = `WAREHOUSE EFFICIENCY — ${eff} / 100`;
+
+    grid.innerHTML = '';
+    const correctCount = [1,2,3].filter(q => state.pqAnswers[q] === 'good').length;
+    [
+      ['Calls Aligned with Slotting Practice', `${correctCount} / 3`],
+      ['Warehouse Efficiency', `${eff} / 100`],
+      ['Loading Time Bonus', timeBonus > 0 ? `-${timeBonus}h on final run` : 'None']
+    ].forEach(([label, val]) => {
+      const row = document.createElement('div');
+      row.className = 'summary-row';
+      row.innerHTML = `<span class="label">${label}</span><span>${val}</span>`;
+      grid.appendChild(row);
+    });
+
+    hint.textContent = timeBonus === 2
+      ? "The floor is laid out cleanly — everything time-critical sits within arm's reach of the bay doors. The next convoy will load faster than usual."
+      : timeBonus === 1
+      ? "The layout is workable. Most of what matters is near the doors, though a few calls could have been sharper."
+      : "The layout favors caution over speed — bulky, less-urgent cargo dominates the prime floor space. Loading the next convoy will take longer than it should.";
+  }
+
+  document.getElementById('btn-to-s5').addEventListener('click', () => showScreen('s5-narrative'));
+
+  // ============================================================
+  // STAGE 5 — TSP SEQUENCING
+  // ============================================================
+  const DIST = {
+    pazul:  { oztuk: 5, vethra: 2, kuvash: 3 },
+    oztuk:  { pazul: 5, vethra: 3, kuvash: 4 },
+    vethra: { pazul: 2, oztuk: 3, kuvash: 2 },
+    kuvash: { pazul: 3, oztuk: 4, vethra: 2 }
+  };
+  const BASE_BUDGET = 7; // hours
+
+  document.getElementById('btn-s5-to-decision').addEventListener('click', () => {
+    const note = document.getElementById('s5-modifier-note');
+    const strainNote = state.strain >= 50 ? "Fleet Strain is high — all travel times will run +20% longer than listed. " : "";
+    const bonusNote = state.s5TimeBonus > 0 ? `Pazul's warehouse efficiency grants a ${state.s5TimeBonus}-hour loading head start. ` : "";
+    const penaltyNote = state.s5OztukPenalty > 0 ? `Stage 2's detour has reduced Oztuk's effective window by ${state.s5OztukPenalty} hour(s). ` : "";
+    const budget = BASE_BUDGET - (state.s5OztukPenalty || 0);
+    note.textContent = `// Effective time budget to reach Oztuk: ${budget}h. ${strainNote}${bonusNote}${penaltyNote}`.trim();
+    showScreen('s5-decision');
+  });
+
+  ['s5-stop-1','s5-stop-2','s5-stop-3'].forEach(id => {
+    document.getElementById(id).addEventListener('change', checkS5Ready);
+  });
+
+  function checkS5Ready() {
+    const vals = ['s5-stop-1','s5-stop-2','s5-stop-3'].map(id => document.getElementById(id).value);
+    const allFilled = vals.every(v => v !== '');
+    const allUnique = new Set(vals).size === 3;
+    document.getElementById('btn-s5-confirm').disabled = !(allFilled && allUnique);
+  }
+
+  document.getElementById('btn-s5-confirm').addEventListener('click', () => {
+    const order = ['s5-stop-1','s5-stop-2','s5-stop-3'].map(id => document.getElementById(id).value);
+    state.s5order = order;
+
+    // Compute travel times from pazul through the sequence
+    let timeToOztuk = 0;
+    let prev = 'pazul';
+    let oztukReached = false;
+    for (const stop of order) {
+      const leg = DIST[prev][stop];
+      const adjustedLeg = state.strain >= 50 ? leg * 1.2 : leg;
+      if (!oztukReached) timeToOztuk += adjustedLeg;
+      if (stop === 'oztuk') oztukReached = true;
+      prev = stop;
+    }
+    timeToOztuk -= (state.s5TimeBonus || 0);
+    timeToOztuk = Math.max(0, timeToOztuk);
+
+    const budget = BASE_BUDGET - (state.s5OztukPenalty || 0);
+    state.oztukArrivalTime = Math.round(timeToOztuk * 10) / 10;
+    state.oztukBudget = budget;
+
+    if (timeToOztuk <= budget) state.oztukOutcome = 'good';
+    else if (timeToOztuk <= budget + 2) state.oztukOutcome = 'partial';
+    else state.oztukOutcome = 'bad';
+
+    renderEpilogue();
+    showScreen('epilogue');
+  });
+
+  // ============================================================
+  // EPILOGUE
+  // ============================================================
+  const S1_CARGO_FLAVOR = {
+    medical: "The medical stabilizers carried from Buvoran were exactly what the Oshyll's physiology required.",
+    balanced: "A balanced mix of supplies reached Oztuk — nothing arrived in abundance, but nothing arrived empty-handed either.",
+    food: "Food and essentials dominated the cargo hold — useful, but the medical bays at Oztuk remained under-supplied."
+  };
+
+  function renderEpilogue() {
+    // OZTUK
+    const oztukTag = document.getElementById('ep-oztuk-tag');
+    const oztukText = document.getElementById('ep-oztuk-text');
+    oztukTag.className = 'colony-name ' + state.oztukOutcome;
+    if (state.oztukOutcome === 'good') {
+      oztukTag.textContent = 'BV-89-OZ — OZTUK — STABILIZED';
+      oztukText.textContent = `The convoy reaches Oztuk in ${state.oztukArrivalTime}h, well within the window. ${S1_CARGO_FLAVOR[state.s1choices[1]]} The Oshyll councils receive the convoy with quiet, communal dignity — relief, not celebration, but relief all the same. Oztuk will recover.`;
+    } else if (state.oztukOutcome === 'partial') {
+      oztukTag.textContent = 'BV-89-OZ — OZTUK — STRAINED';
+      oztukText.textContent = `The convoy reaches Oztuk in ${state.oztukArrivalTime}h — later than hoped, but not too late. ${S1_CARGO_FLAVOR[state.s1choices[1]]} The Oshyll endure the wait as they endure most things: together. The colony will recover, though the cost of the delay will be felt for some time.`;
+    } else {
+      oztukTag.textContent = 'BV-89-OZ — OZTUK — CRITICAL';
+      oztukText.textContent = `The convoy arrives at Oztuk in ${state.oztukArrivalTime}h — far beyond the original window. ${S1_CARGO_FLAVOR[state.s1choices[1]]} The delay is felt. The Oshyll councils say little, but the silence carries its own weight. Oztuk survives. What it remembers about Buvoran's response, it will carry for a long time.`;
+    }
+
+    // CALLIGUT
+    const calTag = document.getElementById('ep-calligut-tag');
+    const calText = document.getElementById('ep-calligut-text');
+    if (state.s2choice === 'divert') {
+      calTag.className = 'colony-name good';
+      calTag.textContent = 'BV-12-CA — CALLIGUT — RESUPPLIED';
+      calText.textContent = "Calligut received its stabilizers and life-support components within hours. The hospital and the research outpost are stable. Word of the swift response travels through the densely-packed towers — and through the rest of the commonwealth.";
+    } else if (state.s2choice === 'split') {
+      calTag.className = 'colony-name partial';
+      calTag.textContent = 'BV-12-CA — CALLIGUT — PARTIALLY SUPPLIED';
+      calText.textContent = "A portion of what Calligut needed arrived via the courier. It wasn't everything, but it was enough to stabilize the hospital's most urgent cases. The research outpost's life-support backup will hold — for now.";
+    } else {
+      calTag.className = 'colony-name bad';
+      calTag.textContent = 'BV-12-CA — CALLIGUT — UNRESOLVED';
+      calText.textContent = "Calligut's resupply ship remains grounded. The hospital rationed what it had and managed — barely. The research outpost's life-support backup ran closer to its limit than anyone is comfortable admitting. Calligut noted who was sent, and who wasn't.";
+    }
+
+    // VETHRA & KUVASH — based on position in sequence
+    const posVethra = state.s5order.indexOf('vethra');
+    const posKuvash = state.s5order.indexOf('kuvash');
+
+    const vTag = document.getElementById('ep-vethra-tag');
+    const vText = document.getElementById('ep-vethra-text');
+    if (posVethra === 0) {
+      vTag.className = 'colony-name good';
+      vTag.textContent = 'BV-91-VE — VETHRA — RESUPPLIED PROMPTLY';
+      vText.textContent = "Vethra's structural materials arrived first. The mining operation resumes ahead of schedule, and the outpost's foreman sends a short, gruff message of thanks.";
+    } else if (posVethra === 1) {
+      vTag.className = 'colony-name partial';
+      vTag.textContent = 'BV-91-VE — VETHRA — RESUPPLIED';
+      vText.textContent = "Vethra received its structural materials as the convoy's second stop. The delay cost a little downtime, but the mining operation is back on track.";
+    } else {
+      vTag.className = 'colony-name partial';
+      vTag.textContent = 'BV-91-VE — VETHRA — RESUPPLIED LATE';
+      vText.textContent = "Vethra was the convoy's last stop. The structural materials arrived well after the mining operation had been forced to halt — costly, but not catastrophic. The foreman's message of thanks is noticeably shorter this time.";
+    }
+
+    const kTag = document.getElementById('ep-kuvash-tag');
+    const kText = document.getElementById('ep-kuvash-text');
+    if (posKuvash === 0) {
+      kTag.className = 'colony-name good';
+      kTag.textContent = 'BV-95-KU — KUVASH — RESUPPLIED PROMPTLY';
+      kText.textContent = "Kuvash's small medical and fuel shortfall was resolved first. The research station barely registers the disruption — which, for a research station, is the best possible outcome.";
+    } else if (posKuvash === 1) {
+      kTag.className = 'colony-name good';
+      kTag.textContent = 'BV-95-KU — KUVASH — RESUPPLIED';
+      kText.textContent = "Kuvash received its shortfall resupply as the convoy's second stop. A minor delay, quickly forgotten.";
+    } else {
+      kTag.className = 'colony-name partial';
+      kTag.textContent = 'BV-95-KU — KUVASH — RESUPPLIED LATE';
+      kText.textContent = "Kuvash was the convoy's last stop. The shortfall was minor enough that the delay caused no lasting harm — though the station's logs note the wait.";
+    }
+
+    // FINAL SUMMARY
+    const grid = document.getElementById('final-summary-grid');
+    grid.innerHTML = '';
+    const rows = [
+      ['Oztuk Arrival Time', `${state.oztukArrivalTime}h (budget: ${state.oztukBudget}h)`],
+      ['Final Colony Trust', `${state.trust} / 100`],
+      ['Final Supply Deficit', `${state.deficit} / 100`],
+      ['Final Fleet Strain', `${state.strain} / 100`],
+      ['Final Political Pressure', `${state.pressure} / 100`],
+      ['Final Intel Quality', `${state.intel} / 100`],
+      ['Stockpile Readiness (Stage 3)', `${state.stockpileReadiness} / 100`],
+      ['Warehouse Efficiency (Stage 4)', `${state.warehouseEfficiency} / 100`],
+      ['Stage 5 Route Order', state.s5order.map(s => s.charAt(0).toUpperCase()+s.slice(1)).join(' → ')]
+    ];
+    rows.forEach(([label, val]) => {
+      const row = document.createElement('div');
+      row.className = 'summary-row';
+      row.innerHTML = `<span class="label">${label}</span><span>${val}</span>`;
+      grid.appendChild(row);
+    });
+  }
+
+  document.getElementById('btn-restart').addEventListener('click', () => location.reload());
+
+})();
+</script>
+</body>
+</html>
